@@ -1,35 +1,21 @@
 # Serverless Load Shedding API
 
-A production-ready serverless REST API built with AWS Lambda, API Gateway, and DynamoDB that provides real-time load shedding information for South African cities.
+> Production REST API for South African load shedding schedules — deployed in `af-south-1`, costs R0 when idle.
 
-## 🏗️ Architecture
+![AWS Lambda](https://img.shields.io/badge/AWS_Lambda-Python_3.11-FF9900?style=flat-square&logo=awslambda&logoColor=white)
+![DynamoDB](https://img.shields.io/badge/DynamoDB-NoSQL-4053D6?style=flat-square&logo=amazondynamodb&logoColor=white)
+![Terraform](https://img.shields.io/badge/Terraform-IaC-7B42BC?style=flat-square&logo=terraform&logoColor=white)
+![Region](https://img.shields.io/badge/Region-af--south--1-00E5A0?style=flat-square)
 
-- **AWS Lambda** - Serverless compute (Python 3.11)
-- **API Gateway** - REST API endpoint
-- **DynamoDB** - NoSQL database for caching
-- **Terraform** - Infrastructure as Code
-- **CloudWatch** - Logging and monitoring
+Load shedding is a South African reality. This API gives developers a clean REST endpoint to query current stage and status per city — serverless, cached, and free to run.
 
-## 🚀 Features
+---
 
-- ✅ Serverless architecture (pay per use, R0 when idle)
-- ✅ Smart caching (5-minute TTL to reduce API calls)
-- ✅ Sub-second response times
-- ✅ 100% Infrastructure as Code with Terraform
-- ✅ Production-ready error handling
-- ✅ CORS enabled for web integration
-
-## 📊 Live Demo
-
-**API Endpoint:** `https://2ralk2jzsi.execute-api.af-south-1.amazonaws.com/prod/status`
-
-### Example Request
+## Live endpoint
 
 ```bash
 curl 'https://2ralk2jzsi.execute-api.af-south-1.amazonaws.com/prod/status?area=cape-town'
 ```
-
-### Example Response
 
 ```json
 {
@@ -41,95 +27,110 @@ curl 'https://2ralk2jzsi.execute-api.af-south-1.amazonaws.com/prod/status?area=c
 }
 ```
 
-### Supported Cities
+**Supported areas:** `cape-town` · `johannesburg` · `durban` · `pretoria` · `port-elizabeth`
 
-- Cape Town: `?area=cape-town`
-- Johannesburg: `?area=johannesburg`
-- Durban: `?area=durban`
-- Pretoria: `?area=pretoria`
-- Port Elizabeth: `?area=port-elizabeth`
+---
 
-## 🛠️ Technologies
+## Architecture
 
-- **Language:** Python 3.11
-- **Cloud:** AWS (Lambda, API Gateway, DynamoDB, CloudWatch, IAM)
-- **IaC:** Terraform
-- **Libraries:** boto3, requests
+```
+Client Request
+      │
+      ▼
+API Gateway  ──  REST endpoint
+      │
+      ▼
+AWS Lambda  ──  Python 3.11
+      │
+      ├──  DynamoDB  ──  5-min TTL cache
+      │
+      └──  CloudWatch  ──  Logs & monitoring
+```
 
-## 📦 Project Structure
+Everything provisioned with Terraform. One `terraform apply` and it's live.
+
+---
+
+## Stack
+
+| Layer | Technology |
+|---|---|
+| Compute | AWS Lambda (Python 3.11) |
+| API | AWS API Gateway (REST) |
+| Cache | AWS DynamoDB (5-min TTL) |
+| Monitoring | AWS CloudWatch |
+| Infrastructure | Terraform |
+| Region | af-south-1 (Cape Town) |
+
+---
+
+## Deploy it yourself
+
+**Prerequisites:** AWS CLI configured, Terraform v1.0+, Python 3.11
+
+```bash
+# Initialize
+terraform init
+
+# Review
+terraform plan
+
+# Deploy
+terraform apply
+```
+
+```bash
+# Tear down
+terraform destroy
+```
+
+---
+
+## Project structure
 
 ```
 .
 ├── lambda/
-│   ├── lambda_function.py    # Lambda handler code
-│   └── requirements.txt      # Python dependencies
-├── main.tf                   # Main Terraform configuration
-├── variables.tf              # Terraform variables
-├── outputs.tf                # Terraform outputs
-└── README.md                 # This file
+│   ├── lambda_function.py    # Lambda handler
+│   └── requirements.txt
+├── main.tf                   # Terraform config
+├── variables.tf
+├── outputs.tf
+└── README.md
 ```
 
-## 🚀 Deployment
+---
 
-### Prerequisites
+## Cost
 
-- AWS CLI configured with credentials
-- Terraform installed (>= 1.0)
-- Python 3.11
+Runs entirely on AWS Free Tier.
 
-### Deploy
+| Service | Free allowance |
+|---|---|
+| Lambda | 1M requests / month |
+| API Gateway | 1M requests / month (first 12 months) |
+| DynamoDB | 25GB + 200M requests / month |
 
-```bash
-# Initialize Terraform
-terraform init
+Estimated monthly cost for moderate usage: **R0.**
 
-# Review changes
-terraform plan
+---
 
-# Deploy infrastructure
-terraform apply
-```
+## What's next
 
-### Cleanup
+- [ ] Integrate with EskomSePush for real live data
+- [ ] Add API key authentication
+- [ ] Rate limiting
+- [ ] CloudWatch dashboards
+- [ ] CI/CD pipeline
 
-```bash
-terraform destroy
-```
+---
 
-## 💰 Cost Optimization
+## Author
 
-This project uses AWS Free Tier:
+**Alphiosjunior Iviwe Ngqele** — Computer Engineering graduate, CPUT 2025.
 
-- **Lambda:** 1M requests/month FREE
-- **API Gateway:** 1M requests/month FREE (first 12 months)
-- **DynamoDB:** 25GB storage + 200M requests/month FREE
+[GitHub](https://github.com/alphiosjunior) · [ngqeleiviwe@gmail.com](mailto:ngqeleiviwe@gmail.com)
 
-**Estimated cost:** R0/month for moderate usage
+---
 
-## 🎯 Key Learnings
-
-- Serverless architecture patterns
-- API design and caching strategies
-- Infrastructure as Code with Terraform
-- AWS services integration (Lambda, API Gateway, DynamoDB)
-- Cost-effective cloud solutions
-
-## 📈 Potential Improvements
-
-- [ ] Integrate with real load shedding API (e.g., EskomSePush)
-- [ ] Add authentication (API keys)
-- [ ] Implement rate limiting
-- [ ] Add more comprehensive error handling
-- [ ] Create CloudWatch dashboards for monitoring
-- [ ] Add CI/CD pipeline
-
-## 📄 License
-
-This project is open source and available under the MIT License.
-
-## 👤 Author
-
-**Alphiosjunior Ngqele**
-
-- GitHub: [@alphiosjunior](https://github.com/alphiosjunior)
-- Email: ngqeleiviwe@gmail.com
+MIT License
